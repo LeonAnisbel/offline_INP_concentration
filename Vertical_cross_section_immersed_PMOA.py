@@ -1,62 +1,49 @@
 import xarray as xr
 import dask
 from plot_vert_cross_section import *
+from utils import *
 
 if __name__=='__main__':
+    dask.config.set({'array.slicing.split_large_chunks': True})
+
     data_list = []
     path = '/work/bb1005/b381361/echam_postproc/transform_echam_lev/immersed_droplets/'
+    all_lats = True
 
     month_names = ['February','September']
 
-    moa = xr.open_mfdataset('pmoa/ac3_arctic_*_pmoa_immerse_plev.nc',
+    moa = xr.open_mfdataset(path+'pmoa/ac3_arctic_*_pmoa_immerse_plev.nc',
                             concat_dim="time", combine='nested')
-    dust = xr.open_mfdataset('dust/ac3_arctic_*_du_immerse_plev.nc',
+    dust = xr.open_mfdataset(path+'dust/ac3_arctic_*_du_immerse_plev.nc',
                            concat_dim="time", combine='nested')
-    temp = xr.open_mfdataset('temperature/ac3_arctic_*_temperature_plev.nc',
+    temp_K = xr.open_mfdataset(path+'temperature/ac3_arctic_*_temperature_plev.nc',
                              concat_dim="time",combine='nested')
+    temp = temp_K-273.15
 
-    moa_mean = moa.pmoa_immerse.mean(dim=['time', 'lon'])
-    print(moa_mean)
-    dust_mean = dust.du_immerse.mean(dim=['time', 'lon'])
-    temp_mean = temp.temperature.mean(dim=['time', 'lon'])-273.16
+    moa_winter = sel_season(moa, [1,3], all_lats=all_lats)
+    moa_summer = sel_season(moa, [7,9], all_lats=all_lats)
+    dust_winter = sel_season(dust, [1,3], all_lats=all_lats)
+    dust_summer = sel_season(dust, [7,9], all_lats=all_lats)
+    temp_winter = sel_season(temp, [1,3], all_lats=all_lats)
+    temp_summer = sel_season(temp, [7,9], all_lats=all_lats)
 
-    data_feb = moa_mean
-        # xr.open_mfdataset('*_02_ham_t63.nc', concat_dim="time",combine='nested'))
-    data_t_feb = temp_mean
+    temp_winter_m = zonal_time_mean(temp_winter)
+    temp_summer_m = zonal_time_mean(temp_summer)
+    moa_winter_m = zonal_time_mean(moa_winter)
+    moa_summer_m = zonal_time_mean(moa_summer)
+    dust_winter_m = zonal_time_mean(dust_winter)
+    dust_summer_m = zonal_time_mean(dust_summer)
 
-        # xr.open_mfdataset('*_02_atm_t63.nc', concat_dim="time",combine='nested'))
-
-    data_sep = moa_mean
-        # xr.open_mfdataset('*_02_ham_t63.nc', concat_dim="time",combine='nested'))
-    data_t_sep = temp_mean
-        # xr.open_mfdataset('*_02_atm_t63.nc', concat_dim="time",combine='nested'))
-
-    # data_sep = xr.open_mfdataset(path+'*_09_ham_t63.nc', concat_dim="time",combine='nested')
-    # data_t_sep = xr.open_mfdataset(path+'*_09_atm_t63.nc', concat_dim="time",combine='nested')
-
-
-    title = 'Vertical cross sections of the ratio of MOA to Dust particles immersed in droplets'
-    clevs = [ -5,-4,-3,-2,-1, 0, 1, 2, 3, 4,5]
-    color = ['#104dff','#3f72ff','#7098ff','#9fb8ff','#cfdcff','#ffc5c7','#fe9497','#fe7b81','#fe1e34','#980a0f']
-    vmi,vma = -5, 5
-    unit = 'log (MOA/Dust)'
-    factor = 1e-6
-    Cnf = [title,clevs,color,vmi,vma,unit,factor]
-    zonal_mean_FF_MOA_DUST(moa_mean, moa_mean, dust_mean, dust_mean,
-                           temp_mean, temp_mean,'',Cnf)
+    call_plot_function_diff(moa_winter, moa_summer,
+                            dust_winter, dust_summer,
+                            temp_winter_m, temp_summer_m,
+                            all_lats=all_lats)
 
 
-    title = 'Zonal mean particles immersed in droplets '
-    clevs = [ 1e-8,1e-7,1e-6,1e-5,1e-4, 1e-3, 1e-2, 1e-1, 1, 1e1, 1e2]
-    color = ['#0f00d2','#0330ff','#0299ff','#10fde5','#65fe91','#b6ff40','#ffdd03','#ff7e03','#ff2304','#9b0102']
-    vmi,vma = 1e-8, 1e2
-    unit = 'N$_{imm}$ (cm$^{-3}$)'
-    factor = 1e-6
-    Cnf = [title,clevs,color,vmi,vma,unit,factor]
-    zonal_mean_FF(moa_mean, moa_mean, dust_mean, dust_mean,
-                           temp_mean, temp_mean,'',Cnf)
-
-
+    call_plot_functions(moa_winter_m, moa_summer_m,
+                           dust_winter_m, dust_summer_m,
+                           temp_winter_m, temp_summer_m,
+                        all_lats=all_lats)
 ### Plot immersed droplet at -10 and -25 interpolated temperatures
     # data_tot = [data_m_feb,data_m_sep]
     # data_t_tot = [T_feb,T_sep]
