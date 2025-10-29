@@ -11,4 +11,9 @@ PCHO/Dust. It also creates seasonal plots over the Arctic
 (based on Köhler curve for various supersaturation). It creates .nc files with this quantities
 - Run "read_CCN_burden.py" to create plots of global CCN and seasonally averaged values for the Arctic
 
-
+- Run "concentration_INP.py" to compute INP concentration based on the the aerosol mass at the lowermost model level
+following McCluskey et al. (2018) for all PMOA and Hartmann et al. (2025) for polysaccharide-like group
+(PCHO in Leon-Marcos et al. 2025). The script creates .nc files with the INP concentrations and the desire scheme can
+be set in global_vars.py (type).
+- Run "read_INP_concentration.py" to create global maps of INP concentration as well as seasonal Arctic plots for the
+results of the desired scheme set in global_vars.py (type).

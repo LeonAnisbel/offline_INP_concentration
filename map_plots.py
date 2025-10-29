@@ -452,3 +452,112 @@ def plot_arctic_ccn(ccn_moa_off_wi, ccn_moa_on_wi, ccn_moa_off_su, ccn_moa_on_su
     customize_arctic_plots(ax)
 
     plt.savefig(f'./plots/mean_CCN_burden_arctic_maps_supersat_{str(s)}.png', dpi=300)
+
+
+def plot_global_inp_marine(moa_mean):
+    """
+    Creates global map of temporally averaged marine INP concentration
+    :var moa_mean: dataset-like data of marine INP concentration
+    :return: None
+    """
+    fig, a = plt.subplots(1,1, figsize=(14, 14),
+                            subplot_kw={'projection': ccrs.Robinson(central_longitude=0)})
+    # ax = axs.flatten()
+    # for a  in ax:
+    a.coastlines(resolution='10m', color='black')
+    a.gridlines()
+    vm = global_vars.threshold[global_vars.type]['global_vm']
+    plot_each_map(a, moa_mean, 'INP concentration from PCHO',
+                 vm, 'INP_concentration')
+    fname = f'mean_marine_INP_concentration_{global_vars.type}_{global_vars.specie_name}_global_maps.png'
+    plt.savefig(f'./plots/{fname}',dpi = 300)
+
+
+def plot_arctic_inp_marine_new_colors(list_moa_seasons):
+    """
+    Creates two-panel plots of Arctic seasonally averaged marine INP concentration
+    :var list_moa_seasons: list of seasons of marine INP concentration [early summer, late summer]
+    :return: None
+    """
+    fig, axs = plt.subplots(1,2, figsize=(14, 14),
+                            subplot_kw={'projection': ccrs.NorthPolarStereo()})
+    ax = axs.flatten()
+
+    vm = global_vars.threshold[global_vars.type]['arctic_vm']
+    plot_each_map_new_colors(ax[0], list_moa_seasons[0],
+                             '(April-May-June)',vm,
+                             'PuBuGn',
+                             'm$^{-3}$',
+                             'INP_concentration')
+    plot_each_map_new_colors(ax[1], list_moa_seasons[1],
+                             '(July-August-September)',  vm,
+                             'PuBuGn',
+                             'm$^{-3}$',
+                             'INP_concentration')
+
+    for a  in ax:
+        a.coastlines(resolution='10m', color='black')
+        a.gridlines()
+        a.set_extent([-180, 180, 60, 90],
+                      ccrs.PlateCarree())
+        # # compute circle
+        theta = np.linspace(0, 2 * np.pi, 100)
+        center, radius = [0.5, 0.5], 0.5
+        verts = np.vstack([np.sin(theta), np.cos(theta)]).T
+        circle = mpath.Path(verts * radius + center)
+        a.set_boundary(circle, transform=a.transAxes)
+
+        a.coastlines(color='k')
+        gl = a.gridlines(draw_labels=True,
+                          x_inline=False,  # force labels to sit outside the map boundary
+                          y_inline=False, )
+        gl.bottom_labels = False
+        gl.left_labels = False
+        gl.top_labels = False
+        gl.right_labels = False
+        gl.ylocator = mticker.FixedLocator([65, 75, 85])
+        gl.yformatter = LATITUDE_FORMATTER
+        gl.xpadding = 8  # moves the lon labels (top & bottom) outward
+        gl.ypadding = 8
+    fname = f'mean_marine_INP_concentration_{global_vars.type}_{global_vars.specie_name}_arctic_maps_new_colors.png'
+    plt.savefig(f'./plots/{fname}',dpi = 300)
+
+def plot_global_pcho_ss_ratio(val_winter, val_summer):
+    """
+    Creates four-panel figure of PCHO to SS mass ratio for the accumulation and coarse modes
+    :var val_winter: dataset-like data of marine INP concentration for winter
+    :var val_summer: dataset-like data of marine INP concentration for summer
+    :return: None
+    """
+    fig, axs = plt.subplots(2, 2, figsize=(14, 14),
+                            subplot_kw={'projection': ccrs.Robinson(central_longitude=0)})
+    ax = axs.flatten()
+
+    list_vals = [val_winter, val_summer,
+                 val_winter, val_summer]
+    titles = ['October-November-December (acs)', 'July-August-September (acs)',
+              'October-November-December (coa)', 'July-August-September (coa)']
+    for idx, a in enumerate(ax):
+        a.coastlines(resolution='10m', color='black')
+        a.gridlines()
+        if idx > 1:
+            print(idx)
+            var = 'ratio_cos'
+            vm = 0.001
+        else:
+            var = 'ratio_acs'
+            vm = 1.
+        m = a.pcolormesh(list_vals[idx].lon, list_vals[idx].lat,
+                         list_vals[idx][var],
+                         cmap='rainbow',
+                         transform=cartopy.crs.PlateCarree(),
+                         vmax=vm, )
+        a.set_title(titles[idx], fontsize=14)
+        fig.colorbar(m, ax=a, label='%', orientation='horizontal')
+        # m.set_label('%', labelsize=14)
+        # m.ax.tick_params(labelsize=14)
+
+    fname = f'pcho_ss_ratio_{global_vars.type}_{global_vars.specie_name}_global_maps.png'
+    plt.savefig(f'./plots/{fname}', dpi=300)
+
+
