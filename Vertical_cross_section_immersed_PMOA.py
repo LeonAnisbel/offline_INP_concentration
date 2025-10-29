@@ -12,6 +12,7 @@ if __name__=='__main__':
 
     month_names = ['February','September']
 
+    #Read data
     moa = xr.open_mfdataset(path+'pmoa/ac3_arctic_*_pmoa_immerse_plev.nc',
                             concat_dim="time", combine='nested')
     dust = xr.open_mfdataset(path+'dust/ac3_arctic_*_du_immerse_plev.nc',
@@ -20,6 +21,7 @@ if __name__=='__main__':
                              concat_dim="time",combine='nested')
     temp = temp_K-273.15
 
+    # Extract seasons
     moa_winter = sel_season(moa, [1,3], all_lats=all_lats)
     moa_summer = sel_season(moa, [7,9], all_lats=all_lats)
     dust_winter = sel_season(dust, [1,3], all_lats=all_lats)
@@ -27,6 +29,7 @@ if __name__=='__main__':
     temp_winter = sel_season(temp, [1,3], all_lats=all_lats)
     temp_summer = sel_season(temp, [7,9], all_lats=all_lats)
 
+    # Compute seasonal mean
     temp_winter_m = zonal_time_mean(temp_winter)
     temp_summer_m = zonal_time_mean(temp_summer)
     moa_winter_m = zonal_time_mean(moa_winter)
@@ -34,17 +37,19 @@ if __name__=='__main__':
     dust_winter_m = zonal_time_mean(dust_winter)
     dust_summer_m = zonal_time_mean(dust_summer)
 
+    #Compute and plot seasonal zonal as a difference between 1990-2004 and 2005-2019
     call_plot_function_diff(moa_winter, moa_summer,
                             dust_winter, dust_summer,
                             temp_winter_m, temp_summer_m,
                             all_lats=all_lats)
 
-
+    # Plot zonal mean and MOA/DUST ratio per season averaged over the 30-year period.
     call_plot_functions(moa_winter_m, moa_summer_m,
                            dust_winter_m, dust_summer_m,
                            temp_winter_m, temp_summer_m,
                         all_lats=all_lats)
-### Plot immersed droplet at -10 and -25 interpolated temperatures
+
+### Plot immersed droplet at -10 and -25 interpolated temperatures (requires verification!!!!)
     # data_tot = [data_m_feb,data_m_sep]
     # data_t_tot = [T_feb,T_sep]
     #

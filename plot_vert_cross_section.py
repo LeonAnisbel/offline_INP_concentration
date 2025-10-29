@@ -8,6 +8,11 @@ from utils import fifteen_yr_mean, zonal_time_mean
 
 
 def zonal_mean_FF(moa_1,moa_2, dust_1, dust_2, temp_1,temp_2, ID, Cnf, fig_size):
+    """
+    This function creates the plots of zonal mean of the MOA and DUST immersed in cloud droplets
+    with values averaged per season over the 30-year period.
+    :return: None
+    """
     font = 22
     title,clevs,color,vmi,vma,unit,f = Cnf[0],Cnf[1],Cnf[2],Cnf[3],Cnf[4],Cnf[5],Cnf[6]
 
@@ -84,6 +89,11 @@ def zonal_mean_FF(moa_1,moa_2, dust_1, dust_2, temp_1,temp_2, ID, Cnf, fig_size)
 
 ## Function to plot ratio
 def zonal_mean_FF_MOA_DUST(moa_1,moa_2, dust_1, dust_2, temp_1,temp_2, ID, Cnf_ratio,fig_size):
+    """
+    This function creates the plots of zonal mean of the MOA/DUST ratio of particles immersed in cloud droplets
+     with values averaged per season over the 30-year period.
+    :return: None
+    """
     title, clevs, color, vmi, vma, unit, f = (Cnf_ratio[0], Cnf_ratio[1], Cnf_ratio[2], Cnf_ratio[3],
                                               Cnf_ratio[4], Cnf_ratio[5], Cnf_ratio[6])
 
@@ -133,6 +143,9 @@ def zonal_mean_FF_MOA_DUST(moa_1,moa_2, dust_1, dust_2, temp_1,temp_2, ID, Cnf_r
 
 
 def set_colorbar(axs, m, unit, levels):
+    """Creates, add and customize the colorbar
+    :return: None
+    """
     cbar = plt.colorbar(m, ax=axs,
                         orientation='horizontal',
                          extend = 'both',
@@ -147,6 +160,10 @@ def set_colorbar(axs, m, unit, levels):
 
 ## Function to plot ratio
 def difference_zonal_mean_FF_MOA_DUST(moa_1,moa_2, dust_1, dust_2, temp_1,temp_2, ID, Cnf_ratio, fig_size):
+    """ Plotting function of zonal mean of immersed MOA and DUST particles in cloud droplets as well as PMOA/Dust ratio
+     as the difference between 1990-2004 and 2005-2019 (set up only for summer but can be easily adapted)
+     :return: None
+     """
     title, clevs, color, vmi, vma, unit, f = (Cnf_ratio[0], Cnf_ratio[1], Cnf_ratio[2], Cnf_ratio[3],
                                               Cnf_ratio[4], Cnf_ratio[5], Cnf_ratio[6])
     font = 18
@@ -229,38 +246,51 @@ def difference_zonal_mean_FF_MOA_DUST(moa_1,moa_2, dust_1, dust_2, temp_1,temp_2
 
 
 
-def zonal_isotherm(Temp,rate,height,title,lab,out_dir):
-
-    fig = plt.figure()
-    ax = fig.add_subplot(111)
-    ax.plot(Temp.lat,rate[0],'bo', label = 'January-February-March')
-    ax.plot(Temp.lat,rate[1],'ro', label = 'July-August-September')
-
-    ax.legend(loc=0)
-    ax.set_ylim(-3,3)
-    ax.grid()
-    ax.set_xlabel('Latitud (${^o}$)')
-    ax.set_ylabel('$N_{imm}$ $log(\dfrac{MOA}{Dust})$')
-    #
-    ax2 = ax.twinx()
-    ax2.plot(Temp.lat,height[0],'b--', label = lab +  'January-February-March')
-    ax2.plot(Temp.lat,height[1],'r--', label = lab +  'July-August-September')
-    ax2.set_ylabel('Height (km)')
-    ax2.set_ylim(0, 10)
-    ax2.legend(loc=2)
-
-    zero = len(rate[0]) * [0]
-    ax.plot(Temp.lat,zero,'k-')
-
-    plt.title(title)
-
-    plt.savefig('plots/' + lab +'.png')
+# def zonal_isotherm(Temp,rate,height,title,lab,out_dir):
+#
+#     fig = plt.figure()
+#     ax = fig.add_subplot(111)
+#     ax.plot(Temp.lat,rate[0],'bo', label = 'January-February-March')
+#     ax.plot(Temp.lat,rate[1],'ro', label = 'July-August-September')
+#
+#     ax.legend(loc=0)
+#     ax.set_ylim(-3,3)
+#     ax.grid()
+#     ax.set_xlabel('Latitud (${^o}$)')
+#     ax.set_ylabel('$N_{imm}$ $log(\dfrac{MOA}{Dust})$')
+#     #
+#     ax2 = ax.twinx()
+#     ax2.plot(Temp.lat,height[0],'b--', label = lab +  'January-February-March')
+#     ax2.plot(Temp.lat,height[1],'r--', label = lab +  'July-August-September')
+#     ax2.set_ylabel('Height (km)')
+#     ax2.set_ylim(0, 10)
+#     ax2.legend(loc=2)
+#
+#     zero = len(rate[0]) * [0]
+#     ax.plot(Temp.lat,zero,'k-')
+#
+#     plt.title(title)
+#
+#     plt.savefig('plots/' + lab +'.png')
 
 
 def call_plot_functions(moa_winter_m, moa_summer_m,
                            dust_winter_m, dust_summer_m,
                            temp_winter_m, temp_summer_m,
                         all_lats=True):
+    """
+    This function declares the parameters to customize the plots and calls the plotting function of zonal mean of
+    immersed MOA and DUST particles in cloud droplets and the MOA/DUST ratio per season for the 30-year period.
+    :var moa_winter_m:  average seasonal MOA immersed in cloud droplets  (winter)
+    :var moa_summer_m: average seasonal MOA immersed in cloud droplets  (summer)
+    :var dust_winter_m:  average seasonal Dust immersed in cloud droplets  (winter)
+    :var dust_summer_m: average seasonal Dust immersed in cloud droplets  (summer)
+    :var temp_winter_m: average seasonal temperature (winter)
+    :var temp_summer_m: average seasonal temperature (summer)
+    :param all_lats: determines the Fig parameters for a vertical-cross-section over all latitudes (True) or only for
+    the Northern Hemisphere (False)
+    :return: None
+    """
     title1 = 'Zonal_mean_cross_sections_ratio_MOA_Dust_particles_immersed_in_droplets'
     title2 = 'Zonal_mean_particles_immersed_in_droplets'
     fig_size1 = [20,8]
@@ -279,10 +309,10 @@ def call_plot_functions(moa_winter_m, moa_summer_m,
     unit = 'log (PMOA/Dust)'
     factor = 1e-6
     Cnf = [title1, clevs, color, vmi, vma, unit, factor]
-    # zonal_mean_FF_MOA_DUST(moa_winter_m.pmoa_immerse, moa_summer_m.pmoa_immerse,
-    #                        dust_winter_m.du_immerse, dust_summer_m.du_immerse,
-    #                        temp_winter_m.temperature, temp_summer_m.temperature,
-    #                        '', Cnf, fig_size1)
+    zonal_mean_FF_MOA_DUST(moa_winter_m.pmoa_immerse, moa_summer_m.pmoa_immerse,
+                           dust_winter_m.du_immerse, dust_summer_m.du_immerse,
+                           temp_winter_m.temperature, temp_summer_m.temperature,
+                           '', Cnf, fig_size1)
 
 
     clevs2 = [1e-8, 1e-7, 1e-6, 1e-5, 1e-4, 1e-3, 1e-2, 1e-1, 1, 1e1, 1e2]
@@ -302,6 +332,19 @@ def call_plot_function_diff(moa_winter, moa_summer,
                             dust_winter, dust_summer,
                             temp_winter_m, temp_summer_m,
                             all_lats=True):
+    """
+    This function computes the seasonal 15-year mean of moa and dust. Declares the parameters to customize the plots
+    and calls the plotting function of zonal mean of immersed MOA and DUST particles in cloud droplets as the
+    difference between 1990-2004 and 2005-2019
+    :var moa_winter:  average seasonal MOA immersed in cloud droplets  (winter)
+    :var moa_summer: average seasonal MOA immersed in cloud droplets  (summer)
+    :var dust_winter:  average seasonal Dust immersed in cloud droplets  (winter)
+    :var dust_summer: average seasonal Dust immersed in cloud droplets  (summer)
+    :var temp_winter_m: average seasonal temperature (winter)
+    :var temp_summer_m: average seasonal temperature (summer)
+    :var all_lats: determines the Fig parameters for a vertical-cross-section over all latitudes (True) or only for the Northern Hemisphere (False)
+    :return: None
+    """
     title = 'Zonal_mean_cross_sections_difference_ratio_PMOA_Dust_particles_immersed_in_droplets_for_1990-2004_to_2005-2019'
     fig_size = [18,16]
     if not all_lats:
@@ -314,8 +357,10 @@ def call_plot_function_diff(moa_winter, moa_summer,
     unit = ' '
     Cnf = [title,clevs,color,vmi,vma,unit,factor]
 
+    # compute temporal means for 15-year periods
     moa_winter_period_mean = []
     for period in (fifteen_yr_mean(moa_winter)):
+        # compute zonal mean
         moa_winter_period_mean.append(zonal_time_mean(period.pmoa_immerse))
 
     moa_summer_period_mean = []
