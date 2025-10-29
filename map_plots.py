@@ -306,3 +306,149 @@ def plot_arctic_inp_marine_dust_new_colors(list_moa_seasons):
         gl.ypadding = 8
     plt.savefig('./plots/mean_INP_burden_arctic_maps_new_colors.png',dpi = 300)
 
+
+
+def plot_each_map_ccn(ax, data, title, vm, arctic = False):
+    """
+    Plots the data and customize colorbar and subplot
+    :var ax:
+    :var data: dataset-like of CCN burden
+    :param title: string with subplot title
+    :var vm: list of max and min values for the colorbar
+    :param arctic: boolean to identify if we are plotting the Arctic region or not (important for the projection)
+    :return: None
+    """
+    ax.set_title(title, fontsize=16)
+    if arctic:
+        m = ax.pcolormesh(data.lon, data.lat, data.CCN_burden,
+                          cmap='RdPu',
+                          transform=cartopy.crs.PlateCarree())
+    else:
+        vmin = vm[0]
+        vmax = vm[1]
+        norm = LogNorm(vmin=vmin, vmax=vmax, clip=True)
+        m = ax.pcolormesh(data.lon, data.lat, data.CCN_burden,
+                             cmap='RdPu',
+                             norm=norm,
+                             transform=cartopy.crs.PlateCarree())
+    cbar = plt.colorbar(m, ax=ax,
+                        orientation='horizontal',
+                        cmap='RdPu',
+                        extend='max',
+                        shrink=1,
+                        pad=0.1)
+    cbar.locator = mticker.LogLocator(
+                    base=10.0,
+                    subs=(1.0, 2.0, 5.0),
+                    numticks=10
+                )
+    cbar.update_ticks()
+
+    cbar.ax.tick_params(labelsize=18, labelrotation=0)
+    cbar.set_label('m$^{-2}$', fontsize=18)
+
+
+def plot_global_ccn(ccn_moa_off, ccn_moa_on, s, vm):
+    """
+    Creates three-panel plot of CCN burden with and without PMOA as well as the difference
+    :var ccn_moa_off: dataset-like data with CCN burden when PMOA is not considered
+    :var ccn_moa_on: dataset-like data with CCN burden when PMOA is considered
+    :param s: supersaturation value
+    :var vm: list of colorbar limits
+    :return: None
+    """
+    fig, axs = plt.subplots(2, 2, figsize=(14, 14),
+                            subplot_kw={'projection': ccrs.Robinson(central_longitude=0)})
+    fig.suptitle(f'Supersaturation : {str(s)}', fontsize=18)
+    ax = axs.flatten()
+
+    for a in ax[:3]:
+        a.coastlines(resolution='10m', color='black')
+        a.gridlines()
+
+
+    plot_each_map_ccn(ax[0], ccn_moa_off, 'CCN burden SPMOAoff', vm)
+    plot_each_map_ccn(ax[1], ccn_moa_on, 'CCN burden SPMOAon', vm)
+
+    difference = ccn_moa_on-ccn_moa_off
+    ax[2].set_title('CCN burden SPMOAon-SPMOAoff', fontsize=16)
+
+    m = ax[2].pcolormesh(difference.lon, difference.lat,
+                         difference.CCN_burden/1e9,
+                         cmap='coolwarm',
+                         vmin=-8,
+                         vmax=8,
+                         transform=cartopy.crs.PlateCarree())
+    cbar = fig.colorbar(m, ax=ax[2],
+                        orientation='horizontal',
+                        cmap='coolwarm',
+                        extend='both',
+                        shrink=1, pad=0.1)
+    cbar.ax.tick_params(labelsize=18, labelrotation=0)
+    cbar.set_label('10$^{9}$ m$^{-2}$', fontsize=18)
+
+    ax[3].axis('off')
+
+    plt.savefig(f'./plots/mean_CCN_burden_global_maps_supersat_{str(s)}.png', dpi=300)
+
+def plot_arctic_ccn(ccn_moa_off_wi, ccn_moa_on_wi, ccn_moa_off_su, ccn_moa_on_su,  s, vm):
+    """
+    Creates three-panel plot of CCN burden with and without PMOA as well as the difference
+    :var ccn_moa_off_wi: dataset-like data with CCN burden for winter when PMOA is not considered
+    :var ccn_moa_on_wi: dataset-like data with CCN burden for winter when PMOA is considered
+    :var ccn_moa_off_su: dataset-like data with CCN burden for summer when PMOA is not considered
+    :var ccn_moa_on_su: dataset-like data with CCN burden for summer when PMOA is considered
+    :param s: supersaturation value
+    :param vm: limits of colorbar
+    :return: None
+    """
+    fig, axs = plt.subplots(2, 3, figsize=(20, 16),
+                            subplot_kw={'projection': ccrs.NorthPolarStereo()})
+    fig.suptitle(f'Supersaturation : {str(s)}', fontsize=18)
+    ax = axs.flatten()
+
+    for a in ax[:3]:
+        a.coastlines(resolution='10m', color='black')
+        a.gridlines()
+
+
+    plot_each_map_ccn(ax[0], ccn_moa_off_wi, 'CCN burden SPMOAoff', vm, arctic=True)
+    plot_each_map_ccn(ax[1], ccn_moa_on_wi, 'January-February-March \n \n CCN burden SPMOAon', vm, arctic=True)
+    difference_wi = ccn_moa_on_wi-ccn_moa_off_wi
+    ax[2].set_title('CCN burden SPMOAon-SPMOAoff', fontsize=16)
+    m = ax[2].pcolormesh(difference_wi.lon, difference_wi.lat,
+                         difference_wi.CCN_burden/1e9,
+                         cmap='coolwarm',
+                         vmin=-vm,
+                         vmax=vm,
+                         transform=cartopy.crs.PlateCarree())
+    cbar = fig.colorbar(m, ax=ax[2],
+                        orientation='horizontal',
+                        cmap='coolwarm',
+                        extend='both',
+                        shrink=1, pad=0.1)
+    cbar.ax.tick_params(labelsize=18, labelrotation=0)
+    cbar.set_label('10$^{9}$ m$^{-2}$', fontsize=18)
+
+
+    plot_each_map_ccn(ax[3], ccn_moa_off_su, 'CCN burden SPMOAoff', vm, arctic=True)
+    plot_each_map_ccn(ax[4], ccn_moa_on_su, 'July-August-September \n \n CCN burden SPMOAon', vm, arctic=True)
+    difference_su = ccn_moa_on_su-ccn_moa_off_su
+    ax[5].set_title('CCN burden SPMOAon-SPMOAoff', fontsize=16)
+    m = ax[5].pcolormesh(difference_su.lon, difference_su.lat,
+                         difference_su.CCN_burden/1e9,
+                         cmap='coolwarm',
+                         vmin=-vm,
+                         vmax=vm,
+                         transform=cartopy.crs.PlateCarree())
+    cbar = fig.colorbar(m, ax=ax[5],
+                        orientation='horizontal',
+                        cmap='coolwarm',
+                        extend='both',
+                        shrink=1, pad=0.1)
+    cbar.ax.tick_params(labelsize=18, labelrotation=0)
+    cbar.set_label('10$^{9}$ m$^{-2}$', fontsize=18)
+
+    customize_arctic_plots(ax)
+
+    plt.savefig(f'./plots/mean_CCN_burden_arctic_maps_supersat_{str(s)}.png', dpi=300)
