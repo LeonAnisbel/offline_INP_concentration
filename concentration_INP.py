@@ -67,6 +67,17 @@ for date in months_all:
     m_bc_acs = ncdfdataset.variables['BC_AS'][:, 46, :, :].squeeze()
     m_bc_cos = ncdfdataset.variables['BC_CS'][:, 46, :, :].squeeze()
 
+    # calculate PCHO/SS fraction
+    m_poly_acs_nan = np.where(m_poly_acs > 1e-15, m_poly_acs, 0.0)
+    m_ss_acs_nan = np.where(m_ss_acs > 1e-15, m_ss_acs, 0.0)
+    m_poly_cos_nan = np.where(m_poly_cos > 1e-20, m_poly_cos, 0.0)
+    m_ss_cos_nan = np.where(m_ss_cos > 1e-20, m_ss_cos, 0.0)
+
+    pol_ss_frac_acs = 100 * np.divide(m_poly_acs_nan, m_ss_acs_nan, out=np.zeros_like(m_poly_acs_nan),
+                                      where=m_ss_acs_nan != 0)
+    pol_ss_frac_cos = 100 * np.divide(m_poly_cos_nan, m_ss_cos_nan, out=np.zeros_like(m_poly_cos_nan),
+                                      where=m_ss_cos_nan != 0)
+
     # === Allocate arrays for all T ===
     N_INP_allT = np.zeros((len(Temperatures), n_time, n_lat, n_lon))
 
@@ -193,5 +204,39 @@ for date in months_all:
         inp_burden_var.units = '#/m3'
         inp_burden_var.long_name = 'Marine INP concentration (for each T)'
         inp_burden_var[:] = N_INP_allT
+
+    print(f"✓ Saved to {output_file}")
+
+
+    # Save pol_ss rate
+    output_file = os.path.join(output_dir, f'ac3_arctic_{date}_{type}_{specie_name}_PCHO_SS_ratio.nc')
+    with Dataset(output_file, 'w', format='NETCDF4') as nc_out:
+        nc_out.createDimension('time', n_time)
+        nc_out.createDimension('lat', n_lat)
+        nc_out.createDimension('lon', n_lon)
+
+        time_var = nc_out.createVariable('time', 'f4', ('time',))
+        lat_var = nc_out.createVariable('lat', 'f4', ('lat',))
+        lon_var = nc_out.createVariable('lon', 'f4', ('lon',))
+
+        time_var[:] = time
+        lat_var[:] = lat
+        lon_var[:] = lon
+
+        time_var.units = ncdfdataset.variables['time'].units
+        lat_var.units = 'degrees_north'
+        lon_var.units = 'degrees_east'
+
+        ratio_acs = nc_out.createVariable('ratio_acs', 'f4',
+                                          ('time', 'lat', 'lon'), zlib=True)
+        ratio_acs.units = ' '
+        ratio_acs.long_name = 'PCHO/SS ratio for accumulation mode'
+        ratio_acs[:] = pol_ss_frac_acs
+
+        ratio_cos = nc_out.createVariable('ratio_cos', 'f4',
+                                          ('time', 'lat', 'lon'), zlib=True)
+        ratio_cos.units = ' '
+        ratio_cos.long_name = 'PCHO/SS ratio for coarse mode'
+        ratio_cos[:] = pol_ss_frac_cos
 
     print(f"✓ Saved to {output_file}")
