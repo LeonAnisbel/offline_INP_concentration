@@ -1,5 +1,5 @@
-import utils
-from map_plots import *
+from utils_functions import utils
+from utils_functions.map_plots import *
 
 
 if __name__=='__main__':
@@ -33,14 +33,14 @@ if __name__=='__main__':
     # plot_global_ccn_marine_marine(moa_mean, dust_mean)
 
     # Extract seasons
-    moa_early_winter = utils.sel_season(moa, [10,12])
-    moa_late_winter = utils.sel_season(moa, [1,3])
-    moa_early_summer = utils.sel_season(moa, [4,6])
-    moa_summer = utils.sel_season(moa, [7,9])
-    dust_early_winter = utils.sel_season(dust, [10,12])
-    dust_late_winter = utils.sel_season(dust, [1,3])
-    dust_early_summer = utils.sel_season(dust, [4,6])
-    dust_summer = utils.sel_season(dust, [7,9])
+    moa_early_winter = utils.sel_season(moa, [10, 12])
+    moa_late_winter = utils.sel_season(moa, [1, 3])
+    moa_early_summer = utils.sel_season(moa, [4, 6])
+    moa_summer = utils.sel_season(moa, [7, 9])
+    dust_early_winter = utils.sel_season(dust, [10, 12])
+    dust_late_winter = utils.sel_season(dust, [1, 3])
+    dust_early_summer = utils.sel_season(dust, [4, 6])
+    dust_summer = utils.sel_season(dust, [7, 9])
 
     # Extract Arctic values also per seasons
     list_moa_seasons_60_m = []

@@ -4,7 +4,7 @@ import matplotlib.colors as mcolors
 from matplotlib.ticker import FuncFormatter
 from matplotlib.colors import TwoSlopeNorm
 import matplotlib.ticker as ticker
-from utils import fifteen_yr_mean, zonal_time_mean
+from utils_functions.utils import fifteen_yr_mean, zonal_time_mean
 
 
 def zonal_mean_FF(moa_1,moa_2, dust_1, dust_2, temp_1,temp_2, ID, Cnf, fig_size):

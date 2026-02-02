@@ -1,7 +1,7 @@
 import xarray as xr
 import dask
 from plot_vert_cross_section import *
-from utils import *
+from utils_functions.utils import *
 
 if __name__=='__main__':
     dask.config.set({'array.slicing.split_large_chunks': True})

@@ -1,4 +1,3 @@
-import xarray as xr
 import numpy as np
 import matplotlib
 import matplotlib.pyplot as plt
@@ -11,7 +10,6 @@ import matplotlib.path as mpath
 from cartopy.mpl.gridliner import LATITUDE_FORMATTER
 from matplotlib import ticker as mticker
 from matplotlib.colors import LogNorm
-from xarray.util.generate_aggregations import skipna
 
 import global_vars
 

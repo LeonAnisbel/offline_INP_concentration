@@ -1,5 +1,5 @@
-import utils
-from map_plots import *
+from utils_functions import utils
+from utils_functions.map_plots import *
 
 
 if __name__=='__main__':
@@ -32,16 +32,16 @@ if __name__=='__main__':
                           vm_list[i])
 
     # Extract seasons for the Arctic
-    spmoaoff_winter = utils.sel_season(spmoaoff, [1,3])
-    spmoaoff_summer = utils.sel_season(spmoaoff, [7,9])
+    spmoaoff_winter = utils.sel_season(spmoaoff, [1, 3])
+    spmoaoff_summer = utils.sel_season(spmoaoff, [7, 9])
     spmoaoff_winter_m = (spmoaoff_winter.where(spmoaoff_winter.lat > 60, drop=True).
                               mean(dim='time', skipna=True))
     spmoaoff_summer_m = (spmoaoff_summer.where(spmoaoff_summer.lat > 60, drop=True).
                               mean(dim='time', skipna=True))
 
 
-    spmoaon_winter = utils.sel_season(spmoaon, [1,3])
-    spmoaon_summer = utils.sel_season(spmoaon, [7,9])
+    spmoaon_winter = utils.sel_season(spmoaon, [1, 3])
+    spmoaon_summer = utils.sel_season(spmoaon, [7, 9])
     spmoaon_winter_m = (spmoaon_winter.where(spmoaon_winter.lat > 60, drop=True).
                               mean(dim='time', skipna=True))
     spmoaon_summer_m = (spmoaon_summer.where(spmoaon_summer.lat > 60, drop=True).

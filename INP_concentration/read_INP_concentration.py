@@ -1,6 +1,5 @@
-import global_vars
-import utils
-from map_plots import *
+from utils_functions import utils
+from utils_functions.map_plots import *
 
 
 if __name__=='__main__':
@@ -29,15 +28,15 @@ if __name__=='__main__':
     pcho_ss = xr.open_mfdataset(path_inp_conc + fname2,
                             concat_dim="time", combine='nested')
     pcho_ss_late_winter = utils.sel_season(pcho_ss, [10, 12]).mean(dim='time', skipna=True)
-    pcho_ss_summer = utils.sel_season(pcho_ss, [7,9]).mean(dim='time', skipna=True)
+    pcho_ss_summer = utils.sel_season(pcho_ss, [7, 9]).mean(dim='time', skipna=True)
     pcho_ss_mean = pcho_ss.mean(dim='time', skipna=True)
     plot_global_pcho_ss_ratio(pcho_ss_late_winter, pcho_ss_summer)
 
     # Extract seasons
-    moa_early_winter = utils.sel_season(moa, [10,12])
-    moa_late_winter = utils.sel_season(moa, [1,3])
-    moa_early_summer = utils.sel_season(moa, [4,6])
-    moa_summer = utils.sel_season(moa, [7,9])
+    moa_early_winter = utils.sel_season(moa, [10, 12])
+    moa_late_winter = utils.sel_season(moa, [1, 3])
+    moa_early_summer = utils.sel_season(moa, [4, 6])
+    moa_summer = utils.sel_season(moa, [7, 9])
     list_moa_seasons_60_m = []
     list_moa_seasons = [moa_early_winter, moa_late_winter, moa_early_summer, moa_summer]
 

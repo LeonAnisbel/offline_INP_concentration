@@ -4,7 +4,7 @@ from netCDF4 import Dataset
 import numpy as np
 import os
 
-import global_vars
+from utils_functions import global_vars
 
 file_name_base = global_vars.file_name_base
 output_dir = global_vars.output_dir
